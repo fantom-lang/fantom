@@ -487,6 +487,10 @@ class JavaTest : Test
   ** Events on a node in the document also reach the window's listeners
   Void testWinEvents()
   {
+    // nothing is displayed on the JVM, so no media query matches
+    verifyEq(Win.cur.matchMedia("(prefers-color-scheme: dark)"), false)
+    verifyEq(Win.cur.matchMedia("(prefers-color-scheme: dark)") |x| { fail }, false)
+
     body := body
     kid := Elem {}
     body.add(kid)
@@ -545,6 +549,7 @@ class JavaTest : Test
     verifyEq(a.hasFocus, true)
     verifyEq(acc, ["a focus from:null", "a focusin from:null", "body focusin a"])
     verifySame(body.querySelector(":focus"), a)
+    verifySame(body.querySelector(":focus-visible"), a)
     verifyEq(body.querySelectorAll(":focus-within").size, 1)
     verifySame(doc.querySelector("body:focus-within"), body)
 

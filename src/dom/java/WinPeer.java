@@ -114,6 +114,9 @@ public class WinPeer
     return fn;
   }
 
+  // nothing is displayed, so no media query matches or changes
+  public boolean matchMedia(Win self, String query, Func onChange) { return false; }
+
   public void removeEvent(Win self, String type, boolean useCapture, Func fn)
   {
     for (int i=0; i<listeners.size(); i++)

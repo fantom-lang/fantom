@@ -214,6 +214,7 @@ public class QuerySelector
       if (name.equals("disabled")) return e.attr("disabled") != null;
       if (name.equals("enabled"))  return e.attr("disabled") == null;
       if (name.equals("focus"))    return DomFuncs.hasFocus(e);
+      if (name.equals("focus-visible")) return DomFuncs.hasFocus(e);   // no pointer, so every focus shows
       if (name.equals("popover-open")) return e.peer.popoverOpen && DocPeer.of(e) != null;
       if (name.equals("modal"))    return e.peer.modal;
       DocPeer doc = DocPeer.of(e);   // focus-within
@@ -242,7 +243,7 @@ public class QuerySelector
     {
       return name.equals("scope") || name.equals("root") || name.equals("empty") ||
              name.equals("checked") || name.equals("disabled") || name.equals("enabled") ||
-             name.equals("focus") || name.equals("focus-within") || name.equals("popover-open") ||
+             name.equals("focus") || name.equals("focus-visible") || name.equals("focus-within") || name.equals("popover-open") ||
              name.equals("modal");
     }
 

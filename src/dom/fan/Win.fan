@@ -188,6 +188,12 @@ class Win
   ** handler was not registered, this method does nothing.
   native Void removeEvent(Str type, Bool useCapture, Func handler)
 
+  ** Return if the window matches a CSS media query such as
+  ** "(prefers-color-scheme: dark)".  If a callback is given, it is
+  ** called with the new result each time the result changes.
+  ** Note: might eventually return MediaQueryList to mimic full JS signature.
+  @NoDoc native Bool matchMedia(Str query, |Bool matches|? onChange := null)
+
   ** Request the browser to perform an animation before the next repaint.
   native Void reqAnimationFrame(|This| f)
 

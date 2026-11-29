@@ -309,6 +309,13 @@ class WinPeer extends sys.Obj {
     return handler;
   }
 
+  matchMedia(self, query, onChange)
+  {
+    const list = this.win.matchMedia(query);
+    if (onChange) list.addEventListener("change", (e) => onChange(e.matches));
+    return list.matches;
+  }
+
   removeEvent(self, type, useCapture, handler)
   {
     if (handler.$func)
