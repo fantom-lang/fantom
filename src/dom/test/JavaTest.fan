@@ -134,6 +134,26 @@ class JavaTest : Test
     verifyEq(Elem("div").add(svg).html, Str<|<svg><rect width="20"></rect><g></g></svg>|>)
   }
 
+  Void testText()
+  {
+    // the text of an element is that of its descendant text nodes,
+    // without comments
+    root := Elem("div")
+    root.add(DomText("a")).add(DomComment("c")).add(Elem("b") { DomText("b"), }).add(DomText("c"))
+    verifyEq(root.text, "abc")
+    verifyEq(root.lastChild.text, "b")
+    verifyEq(root.lastNode.text, "c")
+
+    // setting it replaces the children with one text node
+    root.text = "x < y"
+    verifyEq(root.childNodes.size, 1)
+    verifyEq(root.firstNode.typeof, DomText#)
+    verifyEq(root.html, "x &lt; y")
+    root.text = ""
+    verifyEq(root.childNodes.size, 0)
+    verifyEq(root.text, "")
+  }
+
   Void testComment()
   {
     // a comment is a node which is not drawn: html shows it, and an

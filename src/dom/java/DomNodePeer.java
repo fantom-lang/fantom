@@ -28,12 +28,41 @@ public class DomNodePeer
 // Accessors
 //////////////////////////////////////////////////////////////////////////
 
-  public String text(DomNode self) { return this.text; }
+  // textContent: a text or comment node is its own data; a doc is
+  // empty; any other node is the text of its descendant text nodes
+  public String text(DomNode self)
+  {
+    if (self instanceof DomText || self instanceof DomComment) return this.text;
+    if (self instanceof Doc) return "";
+    StringBuilder s = new StringBuilder();
+    addText(s, kids);
+    return s.toString();
+  }
+
+  private static void addText(StringBuilder s, ArrayList kids)
+  {
+    for (int i=0; i<kids.size(); i++)
+    {
+      DomNode kid = (DomNode)kids.get(i);
+      if (kid instanceof DomText) s.append(kid.peer.text);
+      else if (!(kid instanceof DomComment)) addText(s, kid.peer.kids);
+    }
+  }
+
+  // setting the text of an element or fragment replaces its children
+  // with one text node, or none for empty text
   public void text(DomNode self, String text)
   {
-    String old = this.text;
-    this.text = text;
-    if (self instanceof DomText) MutationObserverPeer.charData(self, old);
+    if (self instanceof DomText || self instanceof DomComment)
+    {
+      String old = this.text;
+      this.text = text;
+      if (self instanceof DomText) MutationObserverPeer.charData(self, old);
+      return;
+    }
+    if (self instanceof Doc) return;
+    self.removeAll();
+    if (text.length() > 0) self.add(DomText.make(text));
   }
 
 //////////////////////////////////////////////////////////////////////////
