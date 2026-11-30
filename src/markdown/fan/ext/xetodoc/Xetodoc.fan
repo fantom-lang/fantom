@@ -259,9 +259,11 @@ internal const class BracketLinkProcessor : CoreLinkProcessor
 ** - YouTube:
 **   1. `![Alt text](video://youtu.be/<id>?si=<si>)`
 **   1. `![Alt text](video://youtube/<id>?si=<si>)`
+** - Vimeo: `![Alt text](video://vimeo/<id>?h=<hash>)`
 **
-** You may specify additional query params and those will be applied as attributes
-** to the rendered iframe in HTML
+** Only the query params listed above are used, and only to build the embed
+** url. They are never copied onto the rendered iframe as attributes, since
+** markdown authors could otherwise inject `onload`, `src`, or `srcdoc`.
 **
 @Js
 internal class Video : LinkNode
@@ -342,7 +344,7 @@ internal class VideoRenderer : NodeRenderer
     attrs := stdAttrs.dup.addAll([
       "title": "${video.altText}",
       "src": "${src}"
-    ]).setAll(uri.query)
+    ])
     renderVideo(attrs)
   }
 
@@ -358,7 +360,7 @@ internal class VideoRenderer : NodeRenderer
       "portrait": "0",
       "byline":"0",
       "src": src.toStr,
-    ]).setAll(uri.query)
+    ])
     renderVideo(attrs)
   }
 
@@ -373,7 +375,7 @@ internal class VideoRenderer : NodeRenderer
       "src":"${src}",
       "allow":"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; webshare",
       "referrerpolicy": "strict-origin-when-cross-origin",
-    ]).setAll(uri.query)
+    ])
     renderVideo(attrs)
   }
 

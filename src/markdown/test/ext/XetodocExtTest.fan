@@ -97,6 +97,35 @@ class XetodocExtTest : Test
     verifyEq(Parser().parse("# ${heading}").firstChild->anchor, anchor)
   }
 
+  Void testVideo()
+  {
+    // the supported query params only feed the embed url
+    verifyVideo("![Demo](video://loom/abc?sid=s1)", "https://www.loom.com/embed/abc?sid=s1")
+    verifyVideo("![Demo](video://youtu.be/abc?si=s1)", "https://www.youtube.com/embed/abc?si=s1")
+    verifyVideo("![Demo](video://youtube/abc?si=s1)", "https://www.youtube.com/embed/abc?si=s1")
+    verifyVideo("![Demo](video://vimeo/123)", "https://player.vimeo.com/video/123")
+    verifyVideo("![Demo](video://vimeo/123?h=abc)", "https://player.vimeo.com/video/123?h=abc")
+
+    // query params never become iframe attributes
+    html := toHtml("![v](video://vimeo/123?onload=alert(1)&srcdoc=&lt;script&gt;x&lt;/script&gt;)")
+    verifyFalse(html.contains(" onload="), html)
+    verifyFalse(html.contains(" srcdoc="), html)
+    html = toHtml("![v](video://loom/abc?sid=s1&src=javascript:alert(1))")
+    verify(html.contains("src=\"https://www.loom.com/embed/abc?sid=s1\""), html)
+    verifyFalse(html.contains("src=\"javascript:"), html)
+    html = toHtml("![v](video://youtube/abc?si=s1&onload=alert(1))")
+    verifyFalse(html.contains(" onload="), html)
+    verifyFalse(html.contains(" si="), html)
+  }
+
+  private Void verifyVideo(Str src, Str embed)
+  {
+    html := toHtml(src)
+    verify(html.contains("<div class=\"xetodoc-video\"><iframe "), html)
+    verify(html.contains("src=\"${embed}\""), html)
+    verify(html.contains("title=\"Demo\""), html)
+  }
+
   Void testIgnoreHtml()
   {
     // xetodoc.onWarn |node, msg| { echo("${node.loc}: ${msg}") }
