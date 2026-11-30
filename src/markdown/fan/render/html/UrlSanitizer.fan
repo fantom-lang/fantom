@@ -36,8 +36,8 @@ const mixin UrlSanitizer
 ** (WHATWG URL spec): leading and trailing C0 controls and spaces are
 ** stripped and every tab and newline is removed.
 **
-@Js
-internal const class DefaultUrlSanitizer : UrlSanitizer
+@NoDoc @Js
+const class DefaultUrlSanitizer : UrlSanitizer
 {
   new make_default() : this.make(["http", "https", "mailto"]) { }
 
