@@ -97,6 +97,64 @@ class HtmlRendererTest : Test
       sanitize.render(Paragraph().appendChild(Link("ftp://google.com"))))
   }
 
+  Void testSanitizeUrlsNormalizesLikeBrowsers()
+  {
+    // browsers strip these before parsing, so they must not hide the protocol
+    [
+      "JavaScript:alert(1)",
+      "vbscript:alert(1)",
+      "java\tscript:alert(1)",
+      "java\nscript:alert(1)",
+      "java\rscript:alert(1)",
+      " javascript:alert(1)",
+      "\u0001javascript:alert(1)",
+      "\u0000 \u001fjavascript:alert(1)",
+      "javascript:alert(1)\u0001",
+    ].each |url|
+    {
+      verifyEq("<p><a rel=\"nofollow\" href=\"\"></a></p>\n",
+        sanitize.render(Paragraph().appendChild(Link(url))), url.toCode)
+    }
+
+    // same payloads written as entities in markdown source
+    [
+      "[a](java&#9;script:alert(1))",
+      "[a](java&#10;script:alert(1))",
+      "[a](&#32;javascript:alert(1))",
+      "[a](&#1;javascript:alert(1))",
+      "[a](javascript&#58;alert(1))",
+      "<javascript:alert(1)>",
+      "[a]\n\n[a]: java&#9;script:alert(1)",
+    ].each |md|
+    {
+      verify(sanitize.render(parse(md)).contains("href=\"\""), md.toCode)
+    }
+
+    // safe urls keep working once normalized
+    verifyEq("<p><a rel=\"nofollow\" href=\"https://google.com\"></a></p>\n",
+      sanitize.render(Paragraph().appendChild(Link(" https://google.com\t"))))
+    verifyEq("<p><a rel=\"nofollow\" href=\"/foo/bar:baz\"></a></p>\n",
+      sanitize.render(Paragraph().appendChild(Link("/foo/bar:baz"))))
+    verifyEq("<p><a rel=\"nofollow\" href=\"foo?x=a:b\"></a></p>\n",
+      sanitize.render(Paragraph().appendChild(Link("foo?x=a:b"))))
+  }
+
+  Void testSanitizeUrlsDataOnlyForImages()
+  {
+    // only png, gif, jpeg, webp data urls are allowed
+    ["data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==",
+     "data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=",
+     "DATA:text/html,x"].each |url|
+    {
+      verifyEq("<p><a rel=\"nofollow\" href=\"\"></a></p>\n",
+        sanitize.render(Paragraph().appendChild(Link(url))), url)
+    }
+    verifyEq("<p><img src=\"data:image/gif;base64,R0lGOD\" alt=\"x\" /></p>\n",
+      sanitize.render(parse("![x](data:image/gif;base64,R0lGOD)")))
+    verifyEq("<p><img src=\"\" alt=\"x\" /></p>\n",
+      sanitize.render(parse("![x](javascript:alert(1))")))
+  }
+
   Void testPercentEncodeUrlDisabled()
   {
     verifyEq("<p><a href=\"foo&amp;bar\">a</a></p>\n", def.render(parse("[a](foo&amp;bar)")))

@@ -190,7 +190,7 @@
     attrs := newAttrs
     if (cx.sanitizeUrls)
     {
-      url = cx.urlSanitizer.sanitizeLink(url)
+      url = cx.urlSanitizer.sanitizeImage(url)
     }
 
     attrs["src"] = cx.encodeUrl(url)
