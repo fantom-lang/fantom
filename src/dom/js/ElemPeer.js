@@ -82,7 +82,9 @@ class ElemPeer extends DomNodePeer {
     return sys.Uri.fromStr(ns);
   }
 
-  tagName(self) { return sys.Str.lower(this.elem.nodeName); }
+  // localName is lower case for an HTML element and as written for an
+  // element of another namespace such as SVG's linearGradient
+  tagName(self) { return this.elem.localName; }
 
   style(self)
   {
