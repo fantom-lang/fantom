@@ -18,4 +18,9 @@ class TextSelPeer extends sys.Obj {
   {
     return this.sel.removeAllRanges();
   }
+
+  isEmpty(self)
+  {
+    return this.sel == null || this.sel.isCollapsed;
+  }
 }

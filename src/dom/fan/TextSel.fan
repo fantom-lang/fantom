@@ -16,4 +16,8 @@
 
   ** Clear all selection from page.
   native Void clear()
+
+  ** Return if no text is selected: there is no selection or it is
+  ** only a caret.
+  native Bool isEmpty()
 }

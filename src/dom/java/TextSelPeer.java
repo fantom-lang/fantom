@@ -10,11 +10,13 @@ package fan.dom;
 
 /**
  * TextSelPeer is the JVM implementation of TextSel.  Text is never
- * selected on the JVM, so clear does nothing.
+ * selected on the JVM, so clear does nothing and it is always empty.
  */
 public class TextSelPeer
 {
   public static TextSelPeer make(TextSel fan) { return new TextSelPeer(); }
 
   public void clear(TextSel self) {}
+
+  public boolean isEmpty(TextSel self) { return true; }
 }
