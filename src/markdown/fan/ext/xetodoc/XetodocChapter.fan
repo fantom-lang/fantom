@@ -67,7 +67,7 @@ class XetodocChapter
     top := XetodocHeading[,]
     list.each |h, i|
     {
-      if (i == 1) { top.add(h); return }
+      if (i == 0) { top.add(h); return }
       for (j := i-1; j >= 0; --j)
       {
         if (list[j].level < h.level)

@@ -92,6 +92,20 @@ class XetodocExtTest : Test
     chapter.byId.keys.each |id| { verify(html.contains("id=\"${id}\""), id) }
   }
 
+  Void testChapterTree()
+  {
+    src := Str<|## Orgs
+                ### New Org
+                ### Edit Org
+                ## Licenses
+                ### New License
+                |>
+    chapter := XetodocChapter.parse(src)
+    verifyEq(chapter.top.map |h->Str| { h.text }, ["Orgs", "Licenses"])
+    verifyEq(chapter.top[0].children.map |h->Str| { h.text }, ["New Org", "Edit Org"])
+    verifyEq(chapter.top[1].children.map |h->Str| { h.text }, ["New License"])
+  }
+
   private Void verifyAnchor(Str heading, Str anchor)
   {
     verifyEq(Parser().parse("# ${heading}").firstChild->anchor, anchor)
