@@ -70,9 +70,85 @@ class DomFuncs
 
   @DomFunc static Object blur(Elem self, List args) { self.blur(); return null; }
 
-  // Fire a click event which bubbles and can be canceled.  Unlike a
-  // browser, there is no default action such as checking a checkbox
-  @DomFunc static Object click(Elem self, List args) { fire(self, "click", true, true, null); return null; }
+  // Click an element as a browser does.  A disabled control is not
+  // clicked.  A checkbox or radio button is checked before the click
+  // event fires and put back if a handler cancels it; otherwise it
+  // then fires input and change.  A click on the summary of a details
+  // element opens or closes it
+  @DomFunc static Object click(Elem self, List args)
+  {
+    if (self.attr("disabled") != null) return null;
+    String kind = self.tagName().equalsIgnoreCase("input") ? self.attr("type") : null;
+    boolean checkbox = "checkbox".equals(kind);
+    boolean radio = "radio".equals(kind);
+    Object was = self.prop("checked");
+    Elem wasRadio = radio ? checkedRadio(self) : null;
+    if (checkbox) self.setProp("checked", Boolean.valueOf(!Boolean.TRUE.equals(was)));
+    if (radio) checkRadio(self);
+
+    boolean ok = fire(self, "click", true, true, null);
+
+    if (checkbox || radio)
+    {
+      if (!ok)
+      {
+        self.setProp("checked", was);
+        if (wasRadio != null) wasRadio.setProp("checked", Boolean.TRUE);
+      }
+      else if (checkbox || wasRadio != self)
+      {
+        fire(self, "input", true, false, null);
+        fire(self, "change", true, false, null);
+      }
+    }
+    else if (ok) toggleDetails(self);
+    return null;
+  }
+
+  // The radio buttons which share a name with the given one, within
+  // the same tree
+  private static List radioGroup(Elem self)
+  {
+    String name = self.attr("name");
+    Elem root = self;
+    while (root.parent() != null) root = root.parent();
+    List acc = List.make(Sys.ObjType, 4);
+    if (name == null) { acc.add(self); return acc; }
+    List all = root.querySelectorAll("input[type=radio]");
+    for (int i=0; i<all.sz(); i++)
+    {
+      Elem x = (Elem)all.get(i);
+      if (name.equals(x.attr("name"))) acc.add(x);
+    }
+    return acc;
+  }
+
+  private static Elem checkedRadio(Elem self)
+  {
+    List group = radioGroup(self);
+    for (int i=0; i<group.sz(); i++)
+      if (Boolean.TRUE.equals(((Elem)group.get(i)).prop("checked"))) return (Elem)group.get(i);
+    return null;
+  }
+
+  // Check a radio button and uncheck the others of its group
+  private static void checkRadio(Elem self)
+  {
+    List group = radioGroup(self);
+    for (int i=0; i<group.sz(); i++) ((Elem)group.get(i)).setProp("checked", Boolean.valueOf(group.get(i) == self));
+  }
+
+  // A click on the first summary of a details element opens or closes
+  // it.  The toggle event fires asynchronously
+  private static void toggleDetails(Elem self)
+  {
+    Elem details = self.parent();
+    if (!self.tagName().equalsIgnoreCase("summary") || details == null || !details.tagName().equalsIgnoreCase("details")) return;
+    if (details.querySelector("summary") != self) return;
+    boolean open = details.attr("open") != null;
+    if (open) details.removeAttr("open"); else details.setAttr("open", "");
+    fireLater(details, "toggle", new Object[] { "oldState", open ? "open" : "closed", "newState", open ? "closed" : "open" });
+  }
 
   @DomFunc static Object remove(Elem self, List args)
   {

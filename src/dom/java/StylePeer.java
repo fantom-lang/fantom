@@ -95,9 +95,12 @@ public class StylePeer
 
   public Object effective(Style self, String name) { return props.get(name); }
 
+  // A property which is not set is the empty string, as it is in a
+  // browser
   public Object get(Style self, String name)
   {
-    return props.get(name);
+    Object val = props.get(name);
+    return val == null ? "" : val;
   }
 
   public void setProp(Style self, String name, String val)

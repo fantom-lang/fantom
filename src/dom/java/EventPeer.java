@@ -79,7 +79,23 @@ public class EventPeer
   public Object get(Event self, String name, Object def)
   {
     Object val = attrs.get(name);
+    if (val == null) val = state(name);
     return val != null ? val : def;
+  }
+
+  // The state every event has, which a browser returns as a property
+  // of the event.  A browser only reports an event as prevented if it
+  // is cancelable
+  private Object state(String name)
+  {
+    switch (name)
+    {
+      case "type":             return type;
+      case "bubbles":          return Boolean.valueOf(bubbles);
+      case "cancelable":       return Boolean.valueOf(cancelable);
+      case "defaultPrevented": return Boolean.valueOf(cancelable && defaultPrevented);
+    }
+    return null;
   }
 
   private boolean flag(String name) { return Boolean.TRUE.equals(attrs.get(name)); }

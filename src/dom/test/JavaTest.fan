@@ -244,7 +244,9 @@ class JavaTest : Test
     s.removeClass("nada")
     verifyEq(s.classes.size, 2)
 
-    verifyEq(s->background, null)
+    // a property which is not set is the empty string, as in a browser
+    verifyEq(s->background, "")
+    verifyEq(s["background"], "")
     s->background = "#eee"
     verifyEq(s->background, "#eee")
   }
@@ -715,6 +717,83 @@ class JavaTest : Test
     span.invoke("remove")
     verifyEq(span.parent, null)
     verifyEq(a.hasChildren, false)
+  }
+
+  ** A click does what a browser does by default for a checkbox, a
+  ** radio button and the summary of a details element
+  Void testClickDefaults()
+  {
+    body := body
+    body.html = Str<|<input id="c" type="checkbox"><input id="d" type="checkbox" disabled>
+                     <input id="r1" type="radio" name="g"><input id="r2" type="radio" name="g"><input id="r3" type="radio" name="other">
+                     <details><summary>s</summary><p>p</p></details>|>
+    c := body.querySelector("#c"); d := body.querySelector("#d")
+    r1 := body.querySelector("#r1"); r2 := body.querySelector("#r2"); r3 := body.querySelector("#r3")
+    details := body.querySelector("details"); summary := details.firstChild
+    events := Str[,]
+    ["click", "input", "change", "toggle"].each |t| { body.onEvent(t, true) |e| { events.add(t) } }
+
+    // a checkbox is checked by the time its click handler runs, and
+    // then fires input and change
+    seen := Obj?[,]
+    c.onEvent("click", false) |e| { seen.add(c.prop("checked")) }
+    c.invoke("click")
+    verifyEq(c.prop("checked"), true)
+    verifyEq(seen, Obj?[true])
+    verifyEq(events, ["click", "input", "change"])
+    c.invoke("click")
+    verifyEq(c.prop("checked"), false)
+
+    // a handler which cancels the click puts the checkbox back
+    events.clear
+    cancel := c.onEvent("click", false) |e| { e.preventDefault }
+    c.invoke("click")
+    verifyEq(c.prop("checked"), false)
+    verifyEq(events, ["click"])
+    c.removeEvent("click", false, cancel)
+
+    // a disabled control is not clicked
+    events.clear
+    d.invoke("click")
+    verifyEq(d.prop("checked"), null)
+    verifyEq(events, Str[,])
+
+    // a radio button unchecks the others of its name
+    r1.invoke("click")
+    r3.invoke("click")
+    verifyEq([r1, r2, r3].map |r->Obj?| { r.prop("checked") }, Obj?[true, false, true])
+    events.clear
+    r2.invoke("click")
+    verifyEq([r1, r2, r3].map |r->Obj?| { r.prop("checked") }, Obj?[false, true, true])
+    verifyEq(events, ["click", "input", "change"])
+
+    // a click on one which is checked changes nothing
+    events.clear
+    r2.invoke("click")
+    verifyEq(r2.prop("checked"), true)
+    verifyEq(events, ["click"])
+
+    // the summary opens and closes its details; toggle fires later
+    events.clear
+    summary.invoke("click")
+    verifyEq(details.attr("open"), "")
+    verifyEq(events, ["click"])
+    Win.cur.runTimers
+    verifyEq(events, ["click", "toggle"])
+    summary.invoke("click")
+    verifyEq(details.attr("open"), null)
+
+    // any other element just fires the click
+    events.clear
+    details.lastChild.invoke("click")
+    verifyEq(events, ["click"])
+  }
+
+  ** Invoke raises for a function it does not have and for a missing
+  ** argument
+  Void testInvokeErrs()
+  {
+    a := Elem("div")
 
     verifyErr(UnsupportedErr#) { a.invoke("getBoundingClientRect") }
     verifyErr(ArgErr#) { a.invoke("matches") }
@@ -1113,7 +1192,7 @@ class JavaTest : Test
     e.style.addClass("x")
     e.style.clear
     verifyEq(e.style.computed("overflow-y"), null)
-    verifyEq(e.style->color, null)
+    verifyEq(e.style->color, "")
     verifyEq(e.style.classes, ["x"])
   }
 
@@ -1239,6 +1318,19 @@ class JavaTest : Test
     verifyEq(e.get("notFound", "def"), "def")
     e["foo"] = 3
     verifyEq(e["foo"], 3)
+
+    // the state of the event itself is read as a browser's properties
+    verifyEq(e.get("type"), "keydown")
+    verifyEq(e.get("bubbles"), false)
+    verifyEq(e.get("defaultPrevented"), false)
+    e.preventDefault
+    verifyEq(e.get("defaultPrevented"), false)   // it is not cancelable
+    c := Event.makeCustom("click", ["bubbles":true, "cancelable":true])
+    verifyEq(c.get("bubbles"), true)
+    verifyEq(c.get("cancelable"), true)
+    verifyEq(c.get("defaultPrevented"), false)
+    c.stop
+    verifyEq(c.get("defaultPrevented"), true)
 
     m := Event.makeCustom("click", ["button":0])
     verifyEq(m.button, 0)
