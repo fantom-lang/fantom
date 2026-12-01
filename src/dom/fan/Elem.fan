@@ -148,10 +148,14 @@ class Elem : DomNode
   ** Position of element relative to its parent in pixels.
   native Point pos
 
-  ** Position of element relative to the whole document.
+  ** Position of element relative to the viewport, rounded to whole
+  ** pixels.  This is not relative to the whole document: it does not
+  ** include how far the window is scrolled, where `Event.pagePos` does.
   native Point pagePos()
 
-  ** Given a page position, return `p` relative to this element.
+  ** Given a position relative to the viewport, return `p` relative to
+  ** this element.  An `Event.pagePos` is relative to the document, so
+  ** it gives the wrong result when the window is scrolled.
   Point relPos(Point p)
   {
     pp := this.pagePos
