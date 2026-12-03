@@ -474,7 +474,7 @@ kilowatts_per_gallons_per_minute, kW/gal/min; kg1*m-1*sec-2; 15850323
 -- apparent power (kg1*m2*sec-3)
 volt_ampere, VA; kg1*m2*sec-3
 kilovolt_ampere, kVA; kg1*m2*sec-3; 1000.0
-megavolt_ampere, mVA; kg1*m2*sec-3; 1000000.0
+megavolt_ampere, MVA; kg1*m2*sec-3; 1000000.0
 
 -- reactive power (kg1*m2*sec-3)
 volt_ampere_reactive, VAR; kg1*m2*sec-3
