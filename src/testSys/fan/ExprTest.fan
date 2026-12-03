@@ -274,6 +274,14 @@ class ExprTest : Test
     q.x++; verifyEq(q.x, 4)
     q.x--; verifyEq(q.x, 4)
     */
+
+    // the new value of a field of a different type used as a value
+    q.x = 3
+    a := ++q.x;      verifyEq(a, 4); verifyEq(q.x, 4)
+    b := --q.x;      verifyEq(b, 3); verifyEq(q.x, 3)
+    c := (q.x += 5); verifyEq(c, 8); verifyEq(q.x, 8)
+    this.fInt = ++q.x
+    verifyEq(this.fInt, 9); verifyEq(q.x, 9)
   }
 
 }

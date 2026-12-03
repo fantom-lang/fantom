@@ -775,7 +775,30 @@ internal class JsShortcutExpr : JsCallExpr
       js.w("; return ${var}; })(${old})", loc)
       plugin.thisName = old
     }
+    else if (se.isAssign && se.leave && assignTarget is FieldExpr)
+    {
+      doWriteFieldAssignLeave
+    }
     else doWrite
+  }
+
+  ** Assignment shortcut on a field where the new value is used, such
+  ** as `x := ++foo.count` or `y := (foo.count += 2)`.  A field set may
+  ** compile to a call of the setter, which returns nothing.  So compute
+  ** the new value into a var, set the field, and return the var.
+  private Void doWriteFieldAssignLeave()
+  {
+    var := uniqName
+    old := plugin.thisName
+    plugin.thisName = "this\$"
+    js.w("((this\$) => { let ${var} = ", loc)
+    fieldSet = true
+    super.write
+    fieldSet = false
+    js.w("; ")
+    JsExpr(plugin, assignTarget).writeSetter(JsExpr(plugin, UnknownVarExpr(loc, null, var)))
+    js.w("; return ${var}; })(${old})", loc)
+    plugin.thisName = old
   }
 
   private Void doWrite()
