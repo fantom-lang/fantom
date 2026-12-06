@@ -382,6 +382,7 @@ class JavaTest : Test
     verifySel(root, ":checked",                [input])
     input.setProp("checked", false)
     verifySel(root, ":checked",                Elem[,])
+    verifySel(root, ":active",                 Elem[,])
 
     // closest
     verifySame(span.closest("span"), span)
