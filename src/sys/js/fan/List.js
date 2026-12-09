@@ -695,7 +695,6 @@ class List extends Obj {
 
     const rw = List.make(this.#of, this.#values.slice(0));
     rw.#readonly = false;
-    rw.#readonlyList = this;
     return rw;
   }
 

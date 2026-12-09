@@ -1695,7 +1695,7 @@ class ListTest : Test
     verifyEq(y.isRW, true)
     verifyEq(y.isRO, false)
     verifySame(y.rw, y)
-    verifySame(y.ro, r)
+    verifyEq(y.ro, r)
     verifyEq(y, r)
     verifyEq(r.isRO, true)
     verifyEq(r.size, 3)
