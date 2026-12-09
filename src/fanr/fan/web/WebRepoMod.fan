@@ -295,19 +295,16 @@ const class WebRepoMod : WebMod
 
     username     := req.uri.queryStr ?: "*"
     user         := auth.user(username)
-    salt         := auth.salt(user)
-    secrets      := auth.secretAlgorithms.join(",")
+    info         := auth.authInfo(user).join("") |v, k| { "\n ${k.toCode}:${v.toCode}," }
     signatures   := auth.signatureAlgorithms.join(",")
 
     res.headers["Content-Type"] = "text/plain"
-    out := res.out
-    out.printLine("""{""")
-    out.printLine(""" "username":$username.toCode,""")
-    if (salt != null) out.printLine(""" "salt":$salt.toCode,""")
-    out.printLine(""" "secretAlgorithms":$secrets.toCode,""")
-    out.printLine(""" "signatureAlgorithms":$signatures.toCode,""")
-    out.printLine(""" "ts":$now.toStr.toCode""")
-    out.printLine("""}""")
+    res.out.printLine(
+      """{
+          "username":${username.toCode},${info}
+          "signatureAlgorithms":${signatures.toCode},
+          "ts":${now.toStr.toCode}
+         }""")
   }
 
 //////////////////////////////////////////////////////////////////////////

@@ -97,20 +97,30 @@ The following keys are specified in the response:
   - `username`: username passed in URI query
   - `salt`: if salted hashes are used for secret, this is the
     salt to use for given user
+  - `hash`: hash function such as "SHA-256" if SCRAM is used for secret
+  - `c`: iteration count if SCRAM is used for secret
   - `secretAlgorithms`: comma separated list of algorithms which
-    server supports for computing the secret key used in signatures
+    server supports for computing the secret key used in signatures;
+    a server may return different algorithms for different users
   - `signatureAlgorithms` comma separated list of algorithms which
     server supports for computing the digital signature
   - `ts` current server time in [sys::DateTime] format
 
 The *secret* is either the user's password or some digest of the password.
-Two algorithms are supported
+Three algorithms are supported
 
   - `PASSWORD`: the user's plain text password encoded as UTF-8 is
     used to create the digital signature (this option requires server to
     store the user's actual password)
   - `SALTED-HMAC-SHA1`: salted digest of password, computed as follows:
        Buf().print("$username:$salt").hmac("SHA-1", password.toBuf)
+  - `SCRAM`: the SCRAM salted password (RFC 5802) derived from the
+    password using the `hash` function, base64 encoded `salt` and iteration
+    count `c`.  The key length is the digest size of the hash.  Example
+    for SHA-256:
+       Buf.pbk("PBKDF2WithHmacSHA256", password, Buf.fromBase64(salt), c, 32)
+
+Servers plug in their own auth info by overriding [fanr::WebRepoAuth.authInfo].
 
 The *signature algorithm* is how we use the secret to create a digital
 signature of the request.  Only one algorithm is currently

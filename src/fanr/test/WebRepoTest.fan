@@ -78,6 +78,35 @@ class WebRepoTest : Test
     verifyPublish
   }
 
+  Void testScram()
+  {
+    ["SHA-1", "SHA-256", "SHA-512"].each |hash| { verifyScram(hash) }
+  }
+
+  Void verifyScram(Str hash)
+  {
+    uri := `http://localhost:$httpPort/`
+    good    = Repo.makeForUri(uri, "bob", "123")
+    badUser = Repo.makeForUri(uri, "bad", "123")
+    badPass = Repo.makeForUri(uri, "bob", "bad")
+    auth.scram.val = null
+
+    // default auth info
+    info := auth.authInfo(auth.user("bob"))
+    verifyEq(info.keys, ["salt", "secretAlgorithms"])
+    verifyEq(info["secretAlgorithms"], "PASSWORD,SALTED-HMAC-SHA1")
+
+    // switch server to return SCRAM auth info
+    auth.scram.val = hash
+    auth.allowUser.val = true
+    verifyEq(WebRepo.scramSecret(hash, "123", auth.scramSalt, 1000).size, Buf().toDigest(hash).size)
+    verifyBadCredentials |r| { r.ping }
+    verifyAuthRequired |r| { r.query("*") }
+    doVerifyPing(good)
+    doVerifyQuery(good)
+    doVerifyRead(good)
+  }
+
 //////////////////////////////////////////////////////////////////////////
 // Ping
 //////////////////////////////////////////////////////////////////////////
@@ -312,7 +341,23 @@ class WebRepoTest : Test
 
 internal const class TestWebRepoAuth : SimpleWebRepoAuth
 {
-  new make(Str u, Str p) : super(u, p) {}
+  new make(Str u, Str p) : super(u, p) { this.pass = p }
+
+  const Str pass
+  const Buf scramSalt := Buf.random(16).toImmutable
+  const AtomicRef scram := AtomicRef(null) // hash to use or null
+
+  override Str:Str authInfo(Obj? user)
+  {
+    if (scram.val == null) return super.authInfo(user)
+    return ["hash": (Str)scram.val, "salt": scramSalt.toBase64Uri, "c": "1000", "secretAlgorithms": "SCRAM"]
+  }
+
+  override Buf secret(Obj? user, Str algorithm)
+  {
+    if (algorithm != "SCRAM") return super.secret(user, algorithm)
+    return WebRepo.scramSecret(scram.val, pass, scramSalt, 1000)
+  }
 
   override Bool allowQuery(Obj? u, PodSpec? p) { allow(u, p) }
   override Bool allowRead(Obj? u, PodSpec? p) { allow(u, p) }

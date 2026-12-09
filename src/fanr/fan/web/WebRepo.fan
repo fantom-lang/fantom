@@ -190,12 +190,26 @@ internal const class WebRepo : Repo
       if (a.upper == "SALTED-HMAC-SHA1")
       {
         salt := res["salt"] ?: throw Err("Response missing 'salt'")
-        return Buf().print("$username:$salt").hmac("SHA-1", password.toBuf).toBase64
+        return Buf().print("${username}:${salt}").hmac("SHA-1", password.toBuf).toBase64
+      }
+
+      if (a == "SCRAM")
+      {
+        hash := res["hash"] as Str ?: throw Err("Response missing 'hash'")
+        salt := res["salt"] as Str ?: throw Err("Response missing 'salt'")
+        iters := (res["c"] as Str)?.toInt(10, false) ?: throw Err("Response missing 'c'")
+        return scramSecret(hash, password, Buf.fromBase64(salt), iters).toBase64
       }
 
       return null
     }
     if (secret.val == null) throw Err("Unsupported secret algorithms: $secretAlgorithms")
+  }
+
+  ** SCRAM salted password for the given hash such as "SHA-256"
+  internal static Buf scramSecret(Str hash, Str password, Buf salt, Int c)
+  {
+    Buf.pbk("PBKDF2WithHmac" + hash.replace("-", ""), password, salt, c, Buf().toDigest(hash).size)
   }
 
   private Str:Obj? parseRes(WebClient c)

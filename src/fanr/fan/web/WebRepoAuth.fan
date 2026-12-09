@@ -25,6 +25,8 @@ const abstract class WebRepoAuth
   ** preferred to least preferred.  Standard values are:
   **   - `PASSWORD`: simple plaintext password is used as secret
   **   - `SALTED-HMAC-SHA1`: HMAC of "user:salt" with password as key
+  **   - `SCRAM`: SCRAM salted password which is the PBKDF2 of password
+  **     using the "hash", "salt", and "c" iteration count from `authInfo`
   abstract Str[] secretAlgorithms()
 
   ** What algorithms are supported for computing the signature of a request.
@@ -50,6 +52,26 @@ const abstract class WebRepoAuth
   ** See [secretAlgorithms] for list of algorithms (parameter is guaranteed
   ** to be in all upper case).
   abstract Buf secret(Obj? user, Str algorithm)
+
+  ** Get the name/value pairs to return from the "auth" URI which
+  ** tell the client how to compute the secret for the given user (null
+  ** if the username doesn't map to a valid user).  Override to pick the
+  ** secret algorithm per user or to return additional parameters.
+  ** Standard keys are:
+  **   - `secretAlgorithms`: comma separated list, most preferred first
+  **   - `salt`: salt for SALTED-HMAC-SHA1, or the base64 encoded
+  **     salt for SCRAM
+  **   - `hash`: hash function for SCRAM such as "SHA-256"
+  **   - `c`: iteration count for SCRAM
+  ** The default implementation returns `salt` and `secretAlgorithms`.
+  virtual Str:Str authInfo(Obj? user)
+  {
+    acc := Str:Str[:] { ordered = true }
+    salt := this.salt(user)
+    if (salt != null) acc["salt"] = salt
+    acc["secretAlgorithms"] = secretAlgorithms.join(",")
+    return acc
+  }
 
 //////////////////////////////////////////////////////////////////////////
 // Permissions
