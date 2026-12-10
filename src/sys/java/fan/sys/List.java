@@ -1458,7 +1458,6 @@ public final class List<V>
     rw.values   = temp;
     rw.size     = size;
     rw.readonly = false;
-    rw.readonlyList = this;
     return rw;
   }
 

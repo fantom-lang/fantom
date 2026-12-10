@@ -623,7 +623,6 @@ public final class Map<K,V>
     Map rw = new Map(type);
     rw.map = (HashMap)map.clone();
     rw.readonly = false;
-    rw.readonlyMap = this;
     rw.def = def;
     return rw;
   }
