@@ -856,6 +856,18 @@ class JavaTest : Test
     win.runTimers
     verifyEq(acc[3..-1], ["q toggle closed", "m toggle open", "p toggle closed", "r toggle open"])
 
+    // a popover shown from an elem in another nests in it, and
+    // hiding the other hides it too
+    acc.clear
+    r.invoke("hidePopover")
+    p.invoke("showPopover")
+    r.invoke("showPopover", [["source":in]])
+    verifyEq(body.querySelectorAll(":popover-open"), Elem[p, r, m])
+    p.invoke("hidePopover")
+    verifyEq(body.querySelectorAll(":popover-open"), Elem[m])
+    r.invoke("showPopover")
+    win.runTimers
+
     // hidePopover and togglePopover
     acc.clear
     r.invoke("hidePopover")

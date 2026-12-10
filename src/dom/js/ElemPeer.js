@@ -218,13 +218,26 @@ class ElemPeer extends DomNodePeer {
     let arglist = null;
     if (args != null)
     {
-      // TODO :)
       arglist = [];
       for (let i=0; i<args.size(); i++)
-        arglist.push(args.get(i));
+        arglist.push(ElemPeer.#toNative(args.get(i)));
     }
 
     return f.apply(this.elem, arglist);
+  }
+
+  // An Elem is its native element and a Map is an object of its
+  // values, such as the options of showPopover
+  static #toNative(x)
+  {
+    if (x instanceof Elem) return x.peer.elem;
+    if (x instanceof sys.Map)
+    {
+      const obj = {};
+      x.each((v, k) => { obj[k] = ElemPeer.#toNative(v); });
+      return obj;
+    }
+    return x;
   }
 
   //////////////////////////////////////////////////////////////////////////

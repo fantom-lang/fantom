@@ -339,5 +339,6 @@ public class ElemPeer extends DomNodePeer
   boolean modal;                              // true if open as a modal dialog
   Object[] toggle;                            // old/new states of a queued toggle event
   Elem prevFocus;                             // focused elem before this popover or dialog opened
+  Elem popoverSource;                         // elem a popover was shown from, or null
 }
 

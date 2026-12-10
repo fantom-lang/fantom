@@ -139,6 +139,8 @@ class Elem : DomNode
   native override Obj? trap(Str name, Obj?[]? args := null)
 
   ** Invoke the given native DOM function with optional arguments.
+  ** An Elem argument is passed as its native element, and a Map as
+  ** an object of its values, such as 'showPopover(["source":owner])'.
   native Obj? invoke(Str name, Obj?[]? args := null)
 
 //////////////////////////////////////////////////////////////////////////

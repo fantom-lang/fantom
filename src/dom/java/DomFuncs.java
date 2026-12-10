@@ -354,8 +354,10 @@ class DomFuncs
   }
 
   // Show a popover.  Showing an auto popover hides every other auto
-  // popover except its ancestors.  A handler can cancel the show via
-  // the beforetoggle event.  The toggle event fires asynchronously
+  // popover except its ancestors.  The option "source" is the elem it
+  // is shown from, whose popovers are its ancestors too.  A handler can
+  // cancel the show via the beforetoggle event.  The toggle event
+  // fires asynchronously
   @DomFunc static Object showPopover(Elem self, List args)
   {
     DocPeer doc = popoverDoc(self);
@@ -363,13 +365,16 @@ class DomFuncs
     Object[] states = new Object[] { "oldState", "closed", "newState", "open" };
     if (!fire(self, "beforetoggle", false, true, states)) return null;
 
+    Map opts = (Map)opt(args, 0);
+    self.peer.popoverSource = opts == null ? null : (Elem)opts.get("source");
+
     if (isAuto(self))
     {
       Object[] open = doc.popovers.toArray();
       for (int i=open.length-1; i>=0; i--)
       {
         Elem x = (Elem)open[i];
-        if (isAuto(x) && !x.containsChild(self)) hidePopover(x, null);
+        if (isAuto(x) && !isAncestor(x, self)) hidePopover(x, null);
       }
     }
 
@@ -391,16 +396,26 @@ class DomFuncs
     for (int i=open.length-1; i>=0; i--)
     {
       Elem x = (Elem)open[i];
-      if (x != self && isAuto(x) && self.containsChild(x)) hidePopover(x, null);
+      if (x != self && isAuto(x) && isAncestor(self, x)) hidePopover(x, null);
     }
 
     Object[] states = new Object[] { "oldState", "open", "newState", "closed" };
     fire(self, "beforetoggle", false, false, states);
     self.peer.popoverOpen = false;
+    self.peer.popoverSource = null;
     doc.popovers.remove(self);
     restoreFocus(self, doc);
     toggleLater(self, "open", "closed");
     return null;
+  }
+
+  // Is a popover an ancestor of another: it contains the other or the
+  // elem the other was shown from
+  private static boolean isAncestor(Elem pop, Elem self)
+  {
+    if (pop.containsChild(self)) return true;
+    Elem src = self.peer.popoverSource;
+    return src != null && (pop == src || pop.containsChild(src));
   }
 
   // Queue the toggle event to fire asynchronously.  If the popover is
