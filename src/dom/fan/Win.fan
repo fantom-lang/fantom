@@ -161,6 +161,14 @@ class Win
   ** Go to next page in the session history.
   native Void hisForward()
 
+  ** Is there a previous page in the session history.  True if
+  ** the browser does not support the Navigation API.
+  native Bool hisCanBack()
+
+  ** Is there a next page in the session history.  True if
+  ** the browser does not support the Navigation API.
+  native Bool hisCanForward()
+
   ** State at the top of the history stack
   native Str:Obj hisState()
 

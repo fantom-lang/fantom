@@ -249,6 +249,9 @@ class WinPeer extends sys.Obj {
   hisBack(self)    { this.win.history.back(); }
   hisForward(self) { this.win.history.forward(); }
 
+  hisCanBack(self)    { return this.win.navigation?.canGoBack ?? true; }
+  hisCanForward(self) { return this.win.navigation?.canGoForward ?? true; }
+
   hisPushState(self, title, uri, map)
   {
     const state = WinPeer.mapToState(map);

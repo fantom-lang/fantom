@@ -262,6 +262,10 @@ public class WinPeer
 
   public void hisForward(Win self) { go(self, 1); }
 
+  public boolean hisCanBack(Win self) { return hisIndex > 0; }
+
+  public boolean hisCanForward(Win self) { return hisIndex < history.size() - 1; }
+
   private void push(Uri uri, Map state)
   {
     while (history.size() > hisIndex + 1) history.remove(history.size() - 1);
