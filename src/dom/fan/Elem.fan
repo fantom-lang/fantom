@@ -140,7 +140,7 @@ class Elem : DomNode
 
   ** Invoke the given native DOM function with optional arguments.
   ** An Elem argument is passed as its native element, and a Map as
-  ** an object of its values, such as 'showPopover(["source":owner])'.
+  ** an object of its values, such as `showPopover(["source":owner])`.
   native Obj? invoke(Str name, Obj?[]? args := null)
 
 //////////////////////////////////////////////////////////////////////////
