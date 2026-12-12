@@ -582,7 +582,7 @@ class List extends Obj {
     for (let i=1; i<this.#size; ++i) {
       const s = this.#values[i];
       if (f == null)
-        max = (s != null && s > max) ? s : max;
+        max = ObjUtil.compare(s, max, false) > 0 ? s : max;
       else
         max = (s != null && f(s, max) > 0) ? s : max;
     }
@@ -595,7 +595,7 @@ class List extends Obj {
     for (let i=1; i<this.#size; ++i) {
       const s = this.#values[i];
       if (f == null)
-        min = (s == null || s < min) ? s : min;
+        min = ObjUtil.compare(s, min, false) < 0 ? s : min;
       else
         min = (s == null || f(s, min) < 0) ? s : min;
     }

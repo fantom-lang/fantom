@@ -1188,6 +1188,19 @@ class ListTest : Test
     list = Str?["a", null, "b"]
     verifyEq(list.min, null)
     verifyEq(list.max, "b")
+
+    // null first
+    list = Str?[null, "b", "a"]
+    verifyEq(list.min, null)
+    verifyEq(list.max, "b")
+
+    // objects must use compare, not toStr order
+    durs := [8sec, 15sec, 9sec]
+    verifyEq(durs.min, 8sec)
+    verifyEq(durs.max, 15sec)
+    vers := [Version("8.5"), Version("15.4"), Version("9.1")]
+    verifyEq(vers.min, Version("8.5"))
+    verifyEq(vers.max, Version("15.4"))
   }
 
 //////////////////////////////////////////////////////////////////////////
