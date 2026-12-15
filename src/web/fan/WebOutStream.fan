@@ -231,7 +231,7 @@ class WebOutStream : OutStream
     env.keys.each |n,i|
     {
       v := env[n]
-      w("  ${n.toCode}:${v.toCode}")
+      w("  ${toJsCode(n)}:${toJsCode(v)}")
       if (i < env.keys.size-1) w(",")
       nl
     }
@@ -242,13 +242,17 @@ class WebOutStream : OutStream
     if (main != null)
     {
       w("window.addEventListener('load', function() {
-           fan.sys.Env.__invokeMain('${main}');
+           fan.sys.Env.__invokeMain(${toJsCode(main)});
          }, false);").nl
     }
 
     w("</script>").nl
     return this
   }
+
+  ** String literal which is safe inside an inline script: "<" is
+  ** escaped so that the value cannot contain an end script tag
+  private static Str toJsCode(Str s) { s.toCode.replace("<", "\\u003c") }
 
   **
   ** Write a complete <link> tag for an Atom feed resource.

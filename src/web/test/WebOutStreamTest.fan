@@ -531,6 +531,34 @@ class WebOutStreamTest : Test
   }
 
 //////////////////////////////////////////////////////////////////////////
+// InitJs
+//////////////////////////////////////////////////////////////////////////
+
+  Void testInitJs()
+  {
+    verifyInitJs(["a":"x"], Str<|"a":"x"|>)
+    verifyInitJs(["a":Str<|"\|>], Str<|"a":"\"\\"|>)
+
+    // no key or value can end the script
+    verifyInitJs(["a":"</script><!--"], Str<|"a":"\u003c/script>\u003c!--"|>)
+    verifyInitJs(["</script>":"x"], Str<|"\u003c/script>":"x"|>)
+    verifyInitJs(["a":Str<|\</script>|>], Str<|"a":"\\\u003c/script>"|>)
+
+    // main
+    verifyInitJs(["main":"foo::Bar.baz"], Str<|__invokeMain("foo::Bar.baz");|>)
+    verifyInitJs(["main":"');</script>"], Str<|__invokeMain("');\u003c/script>");|>)
+  }
+
+  private Void verifyInitJs(Str:Str env, Str expect)
+  {
+    buf := StrBuf()
+    WebOutStream(buf.out).initJs(env)
+    s := buf.toStr
+    verify(s.contains(expect), s)
+    verifyEq(s.index("</script>"), s.size - "</script>\n".size)
+  }
+
+//////////////////////////////////////////////////////////////////////////
 // verifyOut
 //////////////////////////////////////////////////////////////////////////
 
