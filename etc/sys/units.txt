@@ -307,7 +307,7 @@ volt_ampere_reactive_hour, VARh; kg1*m2*sec-2; 3600.0
 kilovolt_ampere_reactive_hour, kVARh; kg1*m2*sec-2; 3600000.0
 megavolt_ampere_reactive_hour, MVARh; kg1*m2*sec-2; 3.6E9
 
--- energy by area (kg1*sec-2)
+-- energy per area (kg1*sec-2)
 joules_per_square_meter, J/m²; kg1*sec-2
 watt_hours_per_square_meter, Wh/m²; kg1*sec-2; 3600.0
 watt_hours_per_square_foot, Wh/ft²; kg1*sec-2; 3.8750077500155E4
@@ -321,7 +321,7 @@ btu_per_square_foot, BTU/ft²; kg1*sec-2; 1.1356526682226975E4
 kilobtu_per_square_foot, kBTU/ft²; kg1*sec-2; 1.1356526682226975E7
 megabtu_per_square_foot, MBTU/ft²; kg1*sec-2; 1.1356526682226975E10
 
--- energy by volume (kg1*m-1*sec-2)
+-- energy per volume (kg1*m-1*sec-2)
 joules_per_cubic_meter, J/m³; kg1*m-1*sec-2
 gigajoules_per_cubic_meter, GJ/m³; kg1*m-1*sec-2; 1000000000.0
 kilowatt_hours_per_cubic_meter, kWh/m³; kg1*m-1*sec-2; 3600000.0
@@ -380,10 +380,6 @@ phot; m-2*cd1; 10000.0
 
 -- inductance (kg1*m2*sec-2*A-2)
 henry, H; kg1*m2*sec-2*A-2
-
--- irradiance (kg1*sec-3)
-watts_per_square_meter_irradiance, W/m²_irr; kg1*sec-3
-watts_per_square_foot_irradiance, W/ft²_irr; kg1*sec-3; 10.76391041671
 
 -- length (m1)
 meter, m; m1
@@ -458,14 +454,14 @@ kilojoules_per_hour, kJ/h; kg1*m2*sec-3; 0.277777778
 megajoules_per_hour, MJ/h; kg1*m2*sec-3; 277.777778
 gigajoules_per_hour, GJ/h; kg1*m2*sec-3; 277777.778
 
--- power by area (kg1*sec-3)
+-- power per area (kg1*sec-3)
 watts_per_square_meter, W/m²; kg1*sec-3
 watts_per_square_foot, W/ft²; kg1*sec-3; 10.7639104
 kilowatts_per_square_meter, kW/m²; kg1*sec-3; 1000.0
 kilowatts_per_square_foot, kW/ft²; kg1*sec-3; 10763.9104
 kilobtus_per_hour_per_square_foot, kBTU/h/ft²; kg1*sec-3; 3154.590745063049
 
--- power by volumetric flow (kg*m-1*sec-2)
+-- power per volumetric flow (kg*m-1*sec-2)
 watts_per_cubic_meters_per_second, W/m³/s; kg1*m-1*sec-2
 watts_per_cubic_feet_per_minute, W/cfm; kg1*m-1*sec-2; 2118.8800032893155
 kilowatts_per_kilocubic_feet_per_minute, kW/kcfm; kg1*m-1*sec-2; 2118.8800032893155
