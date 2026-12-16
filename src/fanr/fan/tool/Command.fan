@@ -167,9 +167,23 @@ abstract class Command
   internal Bool init(Str[] args)
   {
     initOptsFromConfig
+    configRepo := repoUri
+    configUser := username
+    configPass := password
+    username = password = null
     if (!parseArgs(args)) return false
+    initLogin(configRepo, configUser, configPass)
     promptPassword
     return true
+  }
+
+  ** The login in config.props is for the repo in config.props, so
+  ** never send it to a different repo specified by the -r option
+  internal Void initLogin(Uri? configRepo, Str? configUser, Str? configPass)
+  {
+    if (repoUri?.plusSlash != configRepo?.plusSlash) return
+    if (username == null) username = configUser
+    if (password == null) password = configPass
   }
 
   private Void initOptsFromConfig()

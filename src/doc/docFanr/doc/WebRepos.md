@@ -97,30 +97,34 @@ The following keys are specified in the response:
   - `username`: username passed in URI query
   - `salt`: if salted hashes are used for secret, this is the
     salt to use for given user
-  - `hash`: hash function such as "SHA-256" if SCRAM is used for secret
-  - `c`: iteration count if SCRAM is used for secret
   - `secretAlgorithms`: comma separated list of algorithms which
-    server supports for computing the secret key used in signatures;
-    a server may return different algorithms for different users
+    server supports for computing the secret key used in signatures
   - `signatureAlgorithms` comma separated list of algorithms which
     server supports for computing the digital signature
   - `ts` current server time in [sys::DateTime] format
 
 The *secret* is either the user's password or some digest of the password.
-Three algorithms are supported
+Two algorithms are supported
 
   - `PASSWORD`: the user's plain text password encoded as UTF-8 is
     used to create the digital signature (this option requires server to
     store the user's actual password)
   - `SALTED-HMAC-SHA1`: salted digest of password, computed as follows:
        Buf().print("$username:$salt").hmac("SHA-1", password.toBuf)
-  - `SCRAM`: the SCRAM salted password (RFC 5802) derived from the
-    password using the `hash` function, base64 encoded `salt` and iteration
-    count `c`.  The key length is the digest size of the hash.  Example
-    for SHA-256:
-       Buf.pbk("PBKDF2WithHmacSHA256", password, Buf.fromBase64(salt), c, 32)
 
-Servers plug in their own auth info by overriding [fanr::WebRepoAuth.authInfo].
+A server may also list `BASIC`, which isn't a secret.  It means the server
+accepts the password itself with HTTP Basic authentication.  The client
+sends the standard "Authorization" header with each request, and none
+of the "Fanr-" signature headers:
+
+    Authorization: Basic Ym9iOnh5eg==
+
+Use this option when the server can't store a secret which signs requests.
+The client uses the first algorithm in the list which it supports.  If that is
+`BASIC`, then it raises an error unless the repository URI is https or the
+local host.  To support it
+on the server override [fanr::WebRepoMod.authenticate] to check the password,
+and add `BASIC` to [fanr::WebRepoAuth.secretAlgorithms].
 
 The *signature algorithm* is how we use the secret to create a digital
 signature of the request.  Only one algorithm is currently

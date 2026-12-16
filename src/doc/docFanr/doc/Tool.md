@@ -54,7 +54,9 @@ In the table above, the Option column indicates how the option is
 specified on the command line.  The Config column indicates how
 the default may be configured in "etc/fanr/config.props".  If the
 username is specified, but password is omitted, then the command line
-will prompt you enter it when the command is executed.
+will prompt you enter it when the command is executed.  The username and
+password in "etc/fanr/config.props" are only used with the repo in that file.
+If you use -r to specify a different repo, then specify its login with -u and -p.
 
 # Query Command
 The `query` command performs a query on the repository and lists

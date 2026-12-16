@@ -39,7 +39,7 @@ class WebRepoTest : Test
     fr.publish(podFile("util")) // no one allowed to query
 
     // wrap with WebRepoMod
-    mod := WebRepoMod
+    mod := TestWebRepoMod
     {
       it.repo = fr
       it.auth = this.auth
@@ -56,6 +56,13 @@ class WebRepoTest : Test
     good    = Repo.makeForUri(`http://localhost:$httpPort/`, "bob", "123")
     badUser = Repo.makeForUri(`http://localhost:$httpPort/`, "bad", "123")
     badPass = Repo.makeForUri(`http://localhost:$httpPort/`, "bob", "bad")
+
+    // wisp opens its port in the background
+    for (i := 0; i < 100; ++i)
+    {
+      try { pub.ping; break }
+      catch (IOErr e) Actor.sleep(10ms)
+    }
   }
 
   override Void teardown()
@@ -78,33 +85,85 @@ class WebRepoTest : Test
     verifyPublish
   }
 
-  Void testScram()
+  Void testBasic()
   {
-    ["SHA-1", "SHA-256", "SHA-512"].each |hash| { verifyScram(hash) }
+    // default is to sign requests
+    good.ping
+    verifyEq(auth.lastBasic.val, null)
+
+    // released clients skip BASIC, and we only use it if it comes first
+    auth.algorithms.val = "PASSWORD,BASIC"
+    reopen
+    good.ping
+    verifyEq(auth.lastBasic.val, null)
+
+    // BASIC sends the password on every request
+    auth.algorithms.val = "BASIC,SALTED-HMAC-SHA1"
+    reopen
+    good.ping
+    verifyEq(auth.lastBasic.val, "bob:123")
+    auth.allowUser.val = true
+    verifyAuthErr("Invalid username: bad [401]", badUser) |r| { r.ping }
+    verifyAuthErr("Invalid password [401]", badPass) |r| { r.ping }
+    verifyAuthErr("Invalid password [401]", badPass) |r| { r.publish(podFile("inet")) }
+    verifyAuthRequired |r| { r.query("*") }
+    doVerifyPing(good)
+    doVerifyFind(good)
+    doVerifyQuery(good)
+    doVerifyRead(good)
+    doVerifyPublish(good, podFile("inet"))
+
+    // password with a colon and unicode
+    r := Repo.makeForUri(`http://127.0.0.1:${httpPort}/`, "bob", "a:b \u00e9")
+    verifyAuthErr("Invalid password [401]", r) |x| { x.ping }
+    verifyEq(auth.lastBasic.val, "bob:a:b \u00e9")
   }
 
-  Void verifyScram(Str hash)
+  Void testBasicSecure()
+  {
+    // never over plain http to another host
+    verifyEq(WebRepo(`https://acme.com/fanr/`, "bob", "123").isSecure, true)
+    verifyEq(WebRepo(`http://localhost:8080/fanr/`, "bob", "123").isSecure, true)
+    verifyEq(WebRepo(`http://127.0.0.1/fanr/`, "bob", "123").isSecure, true)
+    verifyEq(WebRepo(`http://acme.com/fanr/`, "bob", "123").isSecure, false)
+    verifyEq(WebRepo(`http://localhost.acme.com/fanr/`, "bob", "123").isSecure, false)
+
+    // raise error rather than fallback to the next algorithm
+    auth.algorithms.val = "BASIC,SALTED-HMAC-SHA1"
+    host := Type.find("inet::IpAddr").method("local").call->numeric
+    r := Repo.makeForUri(`http://${host}:${httpPort}/`, "bob", "123")
+    verifyErrMsg(Err#, "Must use https for BASIC authentication: http://${host}:${httpPort}/") { r.ping }
+    verifyEq(auth.lastBasic.val, null)
+  }
+
+  Void testConfigLogin()
+  {
+    // login in config is used with the repo in config
+    verifyConfigLogin(`https://a.com/fanr/`, null, null, "joe", "secret")
+    verifyConfigLogin(`https://a.com/fanr`,  null, null, "joe", "secret")
+    verifyConfigLogin(`https://a.com/fanr/`, "bob", "123", "bob", "123")
+
+    // but never with another repo
+    verifyConfigLogin(`https://b.com/fanr/`, null, null, null, null)
+    verifyConfigLogin(`http://a.com/fanr/`,  null, null, null, null)
+    verifyConfigLogin(`https://b.com/fanr/`, "bob", null, "bob", null)
+  }
+
+  private Void verifyConfigLogin(Uri repo, Str? user, Str? pass, Str? expectedUser, Str? expectedPass)
+  {
+    cmd := PingCmd { it.repoUri = repo; it.username = user; it.password = pass }
+    cmd.initLogin(`https://a.com/fanr/`, "joe", "secret")
+    verifyEq(cmd.username, expectedUser)
+    verifyEq(cmd.password, expectedPass)
+  }
+
+  ** Make new clients, since a client only queries the algorithms once
+  private Void reopen()
   {
     uri := `http://localhost:$httpPort/`
     good    = Repo.makeForUri(uri, "bob", "123")
     badUser = Repo.makeForUri(uri, "bad", "123")
     badPass = Repo.makeForUri(uri, "bob", "bad")
-    auth.scram.val = null
-
-    // default auth info
-    info := auth.authInfo(auth.user("bob"))
-    verifyEq(info.keys, ["salt", "secretAlgorithms"])
-    verifyEq(info["secretAlgorithms"], "PASSWORD,SALTED-HMAC-SHA1")
-
-    // switch server to return SCRAM auth info
-    auth.scram.val = hash
-    auth.allowUser.val = true
-    verifyEq(WebRepo.scramSecret(hash, "123", auth.scramSalt, 1000).size, Buf().toDigest(hash).size)
-    verifyBadCredentials |r| { r.ping }
-    verifyAuthRequired |r| { r.query("*") }
-    doVerifyPing(good)
-    doVerifyQuery(good)
-    doVerifyRead(good)
   }
 
 //////////////////////////////////////////////////////////////////////////
@@ -344,20 +403,10 @@ internal const class TestWebRepoAuth : SimpleWebRepoAuth
   new make(Str u, Str p) : super(u, p) { this.pass = p }
 
   const Str pass
-  const Buf scramSalt := Buf.random(16).toImmutable
-  const AtomicRef scram := AtomicRef(null) // hash to use or null
+  const AtomicRef algorithms := AtomicRef("PASSWORD,SALTED-HMAC-SHA1")
+  const AtomicRef lastBasic  := AtomicRef(null) // last "user:pass" sent with Basic
 
-  override Str:Str authInfo(Obj? user)
-  {
-    if (scram.val == null) return super.authInfo(user)
-    return ["hash": (Str)scram.val, "salt": scramSalt.toBase64Uri, "c": "1000", "secretAlgorithms": "SCRAM"]
-  }
-
-  override Buf secret(Obj? user, Str algorithm)
-  {
-    if (algorithm != "SCRAM") return super.secret(user, algorithm)
-    return WebRepo.scramSecret(scram.val, pass, scramSalt, 1000)
-  }
+  override Str[] secretAlgorithms() { ((Str)algorithms.val).split(',') }
 
   override Bool allowQuery(Obj? u, PodSpec? p) { allow(u, p) }
   override Bool allowRead(Obj? u, PodSpec? p) { allow(u, p) }
@@ -373,3 +422,24 @@ internal const class TestWebRepoAuth : SimpleWebRepoAuth
   }
 }
 
+** Server which supports HTTP Basic
+internal const class TestWebRepoMod : WebRepoMod
+{
+  new make(|This| f) : super(f) {}
+
+  override Obj? authenticate()
+  {
+    header := req.headers["Authorization"]
+    if (header == null) return super.authenticate
+
+    auth  := (TestWebRepoAuth)this.auth
+    login := Buf.fromBase64(header["Basic ".size..-1]).readAllStr
+    auth.lastBasic.val = login
+    colon := login.index(":")
+    name  := login[0..<colon]
+    user  := auth.user(name)
+    if (user == null) { sendUnauthErr("Invalid username: ${name}"); return null }
+    if (login[colon+1..-1] != auth.pass) { sendUnauthErr("Invalid password"); return null }
+    return user
+  }
+}

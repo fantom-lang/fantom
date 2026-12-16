@@ -126,6 +126,10 @@ internal const class WebRepo : Repo
     // first time we need to query server for algorithms and
     // user salt so we can sign our requests
     if (this.secret.val == null) initForSigning
+
+    // BASIC sends the password itself instead of a signature
+    if (secretAlgorithm.val == "BASIC") { c.authBasic(username, password); return }
+
     secret := Buf.fromBase64(this.secret.val)
 
     // add signing headers which are included in signature
@@ -182,6 +186,14 @@ internal const class WebRepo : Repo
       // save current normalized algorithm name
       secretAlgorithm.val = a = a.upper
 
+      if (a == "BASIC")
+      {
+        if (!isSecure) throw Err("Must use https for BASIC authentication: ${uri}")
+
+        // no signing key, but must be non-null so we don't query auth again
+        return ""
+      }
+
       if (a == "PASSWORD")
       {
         return Buf().print(password).toBase64
@@ -190,15 +202,7 @@ internal const class WebRepo : Repo
       if (a.upper == "SALTED-HMAC-SHA1")
       {
         salt := res["salt"] ?: throw Err("Response missing 'salt'")
-        return Buf().print("${username}:${salt}").hmac("SHA-1", password.toBuf).toBase64
-      }
-
-      if (a == "SCRAM")
-      {
-        hash := res["hash"] as Str ?: throw Err("Response missing 'hash'")
-        salt := res["salt"] as Str ?: throw Err("Response missing 'salt'")
-        iters := (res["c"] as Str)?.toInt(10, false) ?: throw Err("Response missing 'c'")
-        return scramSecret(hash, password, Buf.fromBase64(salt), iters).toBase64
+        return Buf().print("$username:$salt").hmac("SHA-1", password.toBuf).toBase64
       }
 
       return null
@@ -206,11 +210,8 @@ internal const class WebRepo : Repo
     if (secret.val == null) throw Err("Unsupported secret algorithms: $secretAlgorithms")
   }
 
-  ** SCRAM salted password for the given hash such as "SHA-256"
-  internal static Buf scramSecret(Str hash, Str password, Buf salt, Int c)
-  {
-    Buf.pbk("PBKDF2WithHmac" + hash.replace("-", ""), password, salt, c, Buf().toDigest(hash).size)
-  }
+  ** Is it safe to send a plaintext password to our URI
+  internal Bool isSecure() { uri.scheme == "https" || uri.host == "localhost" || uri.host == "127.0.0.1" }
 
   private Str:Obj? parseRes(WebClient c)
   {

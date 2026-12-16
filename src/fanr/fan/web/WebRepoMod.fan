@@ -83,7 +83,14 @@ const class WebRepoMod : WebMod
     }
   }
 
-  private Obj? authenticate()
+  ** Authenticate the current request. Return the user object from
+  ** `WebRepoAuth.user`, or null if the request is public. If authentication
+  ** fails then call [sendUnauthErr] and return null.
+  **
+  ** The default verifies the digital signature of the request. Override
+  ** to support another mechanism such as HTTP Basic, and call super
+  ** for requests which don't use it.
+  virtual Obj? authenticate()
   {
     // if username header wasn't specified, then assume public request
     username := req.headers["Fanr-Username"]
@@ -295,16 +302,19 @@ const class WebRepoMod : WebMod
 
     username     := req.uri.queryStr ?: "*"
     user         := auth.user(username)
-    info         := auth.authInfo(user).join("") |v, k| { "\n ${k.toCode}:${v.toCode}," }
+    salt         := auth.salt(user)
+    secrets      := auth.secretAlgorithms.join(",")
     signatures   := auth.signatureAlgorithms.join(",")
 
     res.headers["Content-Type"] = "text/plain"
-    res.out.printLine(
-      """{
-          "username":${username.toCode},${info}
-          "signatureAlgorithms":${signatures.toCode},
-          "ts":${now.toStr.toCode}
-         }""")
+    out := res.out
+    out.printLine("""{""")
+    out.printLine(""" "username":$username.toCode,""")
+    if (salt != null) out.printLine(""" "salt":$salt.toCode,""")
+    out.printLine(""" "secretAlgorithms":$secrets.toCode,""")
+    out.printLine(""" "signatureAlgorithms":$signatures.toCode,""")
+    out.printLine(""" "ts":$now.toStr.toCode""")
+    out.printLine("""}""")
   }
 
 //////////////////////////////////////////////////////////////////////////
@@ -330,7 +340,8 @@ const class WebRepoMod : WebMod
     req.headers[key] ?: throw Err("Missing required header $key.toCode")
   }
 
-  private Void sendUnauthErr(Str msg)
+  ** Send a 401 response with given error message
+  protected Void sendUnauthErr(Str msg)
   {
     sendErr(401, msg)
   }
