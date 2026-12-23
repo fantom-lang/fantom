@@ -64,13 +64,33 @@ class Field extends Slot {
       case "setConst":
         this.set(args.get(0), args.get(1), false);
         return null;
-      case "getter":
       case "setter":
+        return this.#setter();
+      case "getter":
         throw Err.make(`TODO:FIXIT - special field trap: ${name}`)
     }
     // if (name == "getter") return this.m_getter;
-    // if (name == "setter") return this.m_setter;
     return super.trap(name, args);
+  }
+
+  /** Reflect the setter method, or null if const or static */
+  #setter() {
+    if (this.isConst() || this.isStatic()) return null;
+    let flags = this.flags$() | FConst.Setter | FConst.Synthetic;
+    if (this.#isSetterPrivate())
+      flags = (flags & ~(FConst.Public | FConst.Protected | FConst.Internal)) | FConst.Private;
+    const params = List.make(Param.type$, [new Param("it", this.type(), false)]);
+    return new Method(this.parent(), this.#name$, flags, Type.find("sys::Void"), params, {});
+  }
+
+  /** The compiler omits the param of the accessor if the setter is private.
+      The sys pod is written by hand and has no private setters. */
+  #isSetterPrivate() {
+    if (this.isPrivate()) return true;
+    const pod = this.parent().pod().name();
+    if (pod == "sys") return false;
+    const func = Type.$registry[pod]?.[this.parent().name()]?.prototype[this.#name$];
+    return func != null && func.length == 0;
   }
 
 //////////////////////////////////////////////////////////////////////////
