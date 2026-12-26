@@ -261,6 +261,20 @@ class UnitTest : Test
     verifyConv(1f, tb, 1024f, gb)
   }
 
+  Void testConversionScales()
+  {
+    verifyConv(1f, Unit("mm"), 1000f, Unit("micrometer"))
+    verifyConv(1f, Unit("kg/L"), 1000f, Unit("kilograms_per_cubic_meter"))
+    verifyConv(1f, Unit("J/g"), 1f, Unit("kJ/kg"))
+    verifyConv(100f, Unit("%/s"), 1f, Unit("per_second"))
+    verifyConv(1f, Unit("footcandle"), 10.7639104f, Unit("lux"))
+    verifyConv(1f, Unit("cd/ft\u00b2"), 10.7639104f, Unit("cd/m\u00b2"))
+    verifyConv(1f, Unit("atmosphere"), 101325f, Unit("pascal"))
+    verifyConv(1f, Unit("horsepower_hour"), 0.7457f, Unit("kWh"))
+    verifyConv(60f, Unit("rpm"), 6.2831853071796f, Unit("rad/s"))
+    verifyConv(60f, Unit("galUK/min"), 0.004546092f, Unit("m\u00b3/s"))
+  }
+
   Void verifyConv(Float from, Unit fromUnit, Float to, Unit toUnit)
   {
     actual := fromUnit.convertTo(from, toUnit)
