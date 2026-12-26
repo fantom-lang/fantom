@@ -203,7 +203,7 @@ joule_second, Js; kg1*m2*sec-1
 
 -- angular velocity (sec-1)
 radians_per_second, rad/s; sec-1
-revolutions_per_minute, rpm; sec-1; 6.2831853071796
+revolutions_per_minute, rpm; sec-1; 0.10471975511966
 
 -- area (m2)
 square_meter, m²; m2
@@ -232,7 +232,7 @@ kilograms_per_cubic_meter, kg/m³; kg1*m-3
 grams_per_cubic_meter, g/m³; kg1*m-3; 1.0E-3
 milligrams_per_cubic_meter, mg/m³; kg1*m-3; 1.0E-6
 micrograms_per_cubic_meter, µg/m³; kg1*m-3; 1.0E-9
-kilograms_per_liter, kg/L; kg1*m-3; 1.0E-3
+kilograms_per_liter, kg/L; kg1*m-3; 1000.0
 milligrams_per_liter, mg/L; kg1*m-3; 1.0E-9
 
 -- electric charge (sec1*A1)
@@ -283,7 +283,7 @@ gigawatt_hour, GWh; kg1*m2*sec-2; 3.6E12
 btu, BTU; kg1*m2*sec-2; 1055.05585262
 kilobtu, kBTU; kg1*m2*sec-2; 1055055.85262
 megabtu, MBTU, MMBTU; kg1*m2*sec-2; 1.05505585262E9
-horsepower_hour, hph; kg1*m2*sec-2; 2686088.6
+horsepower_hour, hph; kg1*m2*sec-2; 2684520.0
 calorie, cal; kg1*m2*sec-2; 4.184
 therm; kg1*m2*sec-2; 1.05505585262E8
 tons_refrigeration_hour, tonrefh; kg1*m2*sec-2; 1.26606708E7
@@ -327,7 +327,7 @@ gigajoules_per_cubic_meter, GJ/m³; kg1*m-1*sec-2; 1000000000.0
 kilowatt_hours_per_cubic_meter, kWh/m³; kg1*m-1*sec-2; 3600000.0
 
 -- specific enthalpy (m2*sec-2)
-joules_per_gram, J/g; m2*sec-2; 0.0010
+joules_per_gram, J/g; m2*sec-2; 1000.0
 joules_per_kilogram, J/kg; m2*sec-2
 joules_per_kilogram_dry_air, J/kg_dry; m2*sec-2
 btu_per_pound, BTU/lb; m2*sec-2; 2326.0
@@ -357,7 +357,7 @@ megahertz, MHz; sec-1; 1000000.0
 per_minute, /min; sec-1; 0.016666666666666666
 per_second, /s; sec-1
 per_hour, /h; sec-1; 2.777777777777778E-4
-percent_per_second, %/s; sec-1
+percent_per_second, %/s; sec-1; 0.01
 air_changes_per_hour, ACH; sec-1; 2.777777777777778E-4
 
 -- grammage (kg1*m-2)
@@ -375,7 +375,7 @@ degrees_kelvin_per_minute, K/min; sec-1*K1; 0.016666666666666666
 
 -- illuminance (m-2*cd*sr)
 lux, lx; m-2*cd1
-footcandle, fc; m-2*cd1; 0.092937
+footcandle, fc; m-2*cd1; 10.7639104
 phot; m-2*cd1; 10000.0
 
 -- inductance (kg1*m2*sec-2*A-2)
@@ -383,7 +383,7 @@ henry, H; kg1*m2*sec-2*A-2
 
 -- length (m1)
 meter, m; m1
-micrometer, µm; m1; 1.0E-5
+micrometer, µm; m1; 1.0E-6
 millimeter, mm; m1; 0.0010
 centimeter, cm; m1; 0.01
 kilometer, km; m1; 1000.0
@@ -394,7 +394,7 @@ mile; m1; 1609.344
 
 -- luminance (m-2*cd)
 candelas_per_square_meter, cd/m²; m-2*cd1
-candels_per_square_foot, cd/ft²; m-2*cd1; 0.092937
+candels_per_square_foot, cd/ft²; m-2*cd1; 10.7639104
 
 -- luminous flux (cd*sr)
 lumen, lm; cd1
@@ -481,7 +481,7 @@ megavolt_ampere_reactive, MVAR; kg1*m2*sec-3; 1000000.0
 pascal, Pa; kg1*m-1*sec-2
 kilopascal, kPa; kg1*m-1*sec-2; 1000.0
 bar; kg1*m-1*sec-2; 100000.0
-atmosphere, atm; kg1*m-1*sec-2; 101317.1
+atmosphere, atm; kg1*m-1*sec-2; 101325.0
 pounds_per_square_inch, psi; kg1*m-1*sec-2; 6894.73
 centimeters_of_water, cmH₂O; kg1*m-1*sec-2; 98.0665
 inches_of_water, in/wc, inH₂O; kg1*m-1*sec-2; 248.84
@@ -572,7 +572,7 @@ cubic_feet_per_second, cfs; m3*sec-1; 0.028317
 cubic_feet_per_minute, cfm; m3*sec-1; 4.719474432E-4
 cubic_feet_per_hour, cfh; m3*sec-1; 0.000007866
 kilocubic_feet_per_minute, kcfm; m3*sec-1; 0.4719474432
-imperial_gallons_per_minute, galUK/min; m3*sec-1; 0.004546092
+imperial_gallons_per_minute, galUK/min; m3*sec-1; 7.57682E-5
 liters_per_minute, L/min; m3*sec-1; 1.6666666666666667E-5
 gallons_per_minute, gal/min; m3*sec-1; 6.30901964E-5
 gallons_per_hour, gal/hr, gph; m3*sec-1; 1.0515033E-6
