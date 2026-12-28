@@ -261,6 +261,37 @@ class UnitTest : Test
     verifyConv(1f, tb, 1024f, gb)
   }
 
+  Void testConversionScales()
+  {
+    verifyConv(1f, Unit("mm"), 1000f, Unit("µm"))
+    verifyConv(1f, Unit("kg/L"), 1000f, Unit("kg/m³"))
+    verifyConv(1f, Unit("kg/L"), 1000_000f, Unit("mg/L"))
+    verifyConv(1f, Unit("mg/L"), 1f, Unit("g/m³"))
+    verifyConv(1f, Unit("J/g"), 1f, Unit("kJ/kg"))
+    verifyConv(100f, Unit("%/s"), 1f, Unit("/s"))
+    verifyConv(1f, Unit("fc"), 10.7639104f, Unit("lx"))
+    verifyConv(1f, Unit("cd/ft²"), 10.7639104f, Unit("cd/m²"))
+    verifyConv(1f, Unit("atm"), 101.325f, Unit("kPa"))
+    verifyConv(1f, Unit("hph"), 0.7457f, Unit("kWh"))
+    verifyConv(60f, Unit("rpm"), 6.2831853071796f, Unit("rad/s"))
+    verifyConv(60f, Unit("galUK/min"), 0.004546092f, Unit("m³/s"))
+    verifyConv(60f, Unit("mph"), 88f, Unit("ft/s"))
+    verifyConv(1f, Unit("knot"), 1.852f, Unit("km/h"))
+    verifyConv(1f, Unit("gal"), 231f, Unit("in³"))
+    verifyConv(1f, Unit("gal"), 4f, Unit("qt"))
+    verifyConv(1f, Unit("gal"), 8f, Unit("pt"))
+    verifyConv(1f, Unit("gal"), 128f, Unit("fl_oz"))
+    verifyConv(1f, Unit("kgal"), 1000f, Unit("gal"))
+    verifyConv(1f, Unit("lb"), 16f, Unit("oz"))
+    verifyConv(1f, Unit("klb"), 1000f, Unit("lb"))
+    verifyConv(1f, Unit("lb/s"), 3600f, Unit("lb/h"))
+    verifyConv(1f, Unit("cfs"), 60f, Unit("cfm"))
+    verifyConv(1f, Unit("cfs"), 3600f, Unit("cfh"))
+    verifyConv(1f, Unit("ft²"), 144f, Unit("in²"))
+    verifyConv(1f, Unit("yd²"), 9f, Unit("ft²"))
+    verifyConv(1f, Unit("psi"), 6.894757293f, Unit("kPa"))
+  }
+
   Void verifyConv(Float from, Unit fromUnit, Float to, Unit toUnit)
   {
     actual := fromUnit.convertTo(from, toUnit)
